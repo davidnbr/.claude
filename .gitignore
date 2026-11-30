@@ -6,6 +6,7 @@
 !/RTK.md
 !/.mcp.json
 !/settings.json
+!/statusline-command.ps1
 !/agents/
 !/commands/
 !/docs/
