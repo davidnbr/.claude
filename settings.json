@@ -153,7 +153,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -253,13 +253,13 @@
     "context7@claude-plugins-official": false,
     "oh-my-claudecode@omc": true,
     "pyright-lsp@claude-plugins-official": false,
-    "typescript-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": false,
     "caveman@caveman": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "cloudflare@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true
+    "gopls-lsp@claude-plugins-official": false,
+    "cloudflare@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false,
+    "playwright@claude-plugins-official": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false
   },
   "extraKnownMarketplaces": {
     "omc": {
@@ -290,7 +290,7 @@
         "localhost",
         "127.0.0.1",
         "0.0.0.0",
-        "::1"
+        "[::1]"
       ],
       "allowUnixSockets": [
         "/nix/var/nix/daemon-socket/socket"
