@@ -16,7 +16,7 @@ it as written.
 3. **DRY, KISS, YAGNI. Clean code.** Smallest correct change.
 4. **Author and verifier are separate lanes.** Nothing self-approves.
 5. **Done = evidence, not vibes.** Artifacts below, or it didn't happen.
-6. **Never bypass the spec-gates hooks** (`OMC_SKIP_HOOKS`) to ship your own work.
+6. **Never bypass the spec-gates hooks** (`CLAUDE_SKIP_HOOKS`) to ship your own work.
 7. **Senior lead engineer bar.** Judge every change for long-term maintainability,
    customization points, and extensibility — not just "does it work". Best
    recommended patterns for the current stack, verified against up-to-date
@@ -67,7 +67,7 @@ it as written.
 - [ ] Ledger resolved
 - [ ] Stage V: adversarial Workflow loop clean (round N ≤ 3)
 - [ ] Stage P: probes run (or skip reason in ledger); behavior-delta table written
-- [ ] Stage A: verdict line + delta section + change-log rows in ledger (+ .omc/state mirrors)
+- [ ] Stage A: verdict line + delta section + change-log rows in ledger
 - [ ] Stage R: report contract complete (summary, behavior+delta, data flow, state machine, key functions, evidence)
 - [ ] Stage S: shipped per project rules; gates passed on merit
 ```
@@ -181,15 +181,12 @@ while true:
 
 ## Stage A — Gate artifacts
 
-Write into the ledger (and mirror to `.omc/state/` as hook fallback):
+Write into the ledger (the spec-gates hook reads only the spec dirs):
 
-1. Verdict line: `Adversarial review: PASSED (round N, <date>)` — also write the
-   same line to `.omc/state/adversarial-verdict`.
-2. A `## Behavior delta` section with the table (every unit, per Stage P) — also
-   mirror the table to `.omc/state/delta-table.md`.
+1. Verdict line: `Adversarial review: PASSED (round N, <date>)`.
+2. A `## Behavior delta` section with the table (every unit, per Stage P).
 3. A `## Coverage` section: one row per rung (per non-negotiable 9, scenario
-   parity included), ran or skip-reasoned — also mirror to
-   `.omc/state/coverage.md`. The PR gate requires this evidence.
+   parity included), ran or skip-reasoned. The PR gate requires this evidence.
 4. Change-log row(s) for the decisions made.
 
 ## Stage R — Report contract

@@ -6,7 +6,7 @@ description: >
   state-machine, check it against best patterns for the project's actual stack
   and architecture, and enforce DRY / KISS / YAGNI, maintainability, performance,
   reliability, security, and test coverage. Fans out a team of review
-  subagents (5 max unless the user overrides), grounds findings with reporag +
+  subagents (5 max unless the user overrides), grounds findings in the code +
   up-to-date primary docs (search + curl, never Fetch/WebFetch), runs the
   tests it can, and ends with an adversarial-review gate (bmad-code-review if
   available, else adversarial-review). Use when the user asks for a "complete
@@ -31,15 +31,13 @@ Core rules (non-negotiable):
 - **Think like a state-machine.** For each changed code path, enumerate the
   input/config states (null / false / empty / crafted / concurrent) and walk
   what happens in each. Bugs hide in the transitions, not the happy path.
-- **Ground with tools, not memory.** Use `reporag` (`find_existing`,
-  `query_code`, `get_symbol`, `get_architecture`, `ask_project`) to locate real
+- **Ground with tools, not memory.** Use Grep/Glob/Read to locate real
   patterns and callers. Use `context7-docs` / `Ref` / `microsoft-learn` for
   version-specific stack claims; for the open web, **never use Fetch/WebFetch**
   — find URLs with search (WebSearch), then `curl` the page and grep/strip it
   locally. Pin every stack claim to the exact version in `requirements*.txt` /
   `package.json` / lockfiles. **If an MCP server is unavailable** (headless
-  session, other machine), fall back to Grep/Glob/Read for pattern discovery
-  and search + curl for docs — and mark in the report which claims had weaker
+  session, other machine), fall back to search + curl for docs — and mark in the report which claims had weaker
   grounding rather than silently skipping the check.
 - **Best current patterns for the actual stack.** Judge the change against the
   best recommended, up-to-date patterns for the exact stack and version in use
@@ -80,10 +78,10 @@ Core rules (non-negotiable):
 
 ### 2. Ground the change
 
-- `reporag find_existing(task=...)` before judging any "new" helper — surface
-  existing functions/patterns it should have reused. Duplication of an existing
-  abstraction is a finding. (No reporag → Grep for similar names/signatures.)
-- `reporag get_architecture` / `ask_project` to confirm the change sits in the
+- Grep for similar names and signatures before judging any "new" helper —
+  surface existing functions/patterns it should have reused. Duplication of an
+  existing abstraction is a finding.
+- Read the neighboring modules and callers to confirm the change sits in the
   right layer for the repo's own architecture.
 - Load the project rules per `~/.claude/skills/_shared/load-rules.md` (read it
   now — it covers the worktree/sandbox absolute-path pitfalls). A change that
@@ -98,9 +96,9 @@ via the Agent tool, each with the diff scope. They inherit the session model
 (from an Opus session, review lanes run on Opus — correct; do not downgrade
 review lanes). Keep only their findings in the main thread:
 
-- `pr-reviewer` — quality, contract drift, reliability (flaky paths, silent
+- `code-reviewer` — quality, contract drift, reliability (flaky paths, silent
   degradation, missing error handling).
-- `architect-reviewer` — layer boundaries, stack best-pattern fit,
+- `architect` — layer boundaries, stack best-pattern fit,
   API-contract validation, maintainability.
 - `security-auditor` — auth / tenant isolation / injection / secrets /
   known-vulnerable dependencies. Swap in a domain-specific reviewer (e.g.
@@ -109,7 +107,7 @@ review lanes). Keep only their findings in the main thread:
 - A DRY/KISS/YAGNI + performance sweep — `code-simplifier` or a
   `general-purpose` agent tasked to find duplicated logic to abstract,
   dead/unused code to remove, and avoidable cost on changed paths.
-- A test-coverage lane — `oh-my-claudecode:test-engineer` (or
+- A test-coverage lane — `test-engineer` (or
   `general-purpose`): every behavior change has a test that fails without it;
   mocks only at true system boundaries; assertions that cannot fail are
   findings; name untested changed paths explicitly.

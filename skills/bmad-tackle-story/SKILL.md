@@ -124,7 +124,7 @@ If a lane returns freeform text instead, extract it into this shape yourself bef
 ## Step 3 — Convergence & stall handling
 
 - Converged when a review pass returns `findings: []` AND the validation chain passes.
-- **Stall detection:** persist each iteration's findings to `.omc/state/tackle-story/<story>.jsonl` (one JSON line per iteration). A finding whose `id` survives `stall_rounds` (default 2) consecutive review passes, or `iteration > max_iter` (default 5), = stall → STOP and report to the user with the surviving findings and evidence. Never loop silently forever.
+- **Stall detection:** persist each iteration's findings to `_bmad-output/tackle-story/<story>.jsonl` (one JSON line per iteration). Never stage or commit these files; the user's global git ignore excludes `_bmad-output/tackle-story/`. A finding whose `id` survives `stall_rounds` (default 2) consecutive review passes, or `iteration > max_iter` (default 5), = stall → STOP and report to the user with the surviving findings and evidence. Never loop silently forever.
 - Log each iteration one line: `story aks-1-3 · iter 2 · review: 3 findings → resolved`.
 
 ## Step 4 — Finish

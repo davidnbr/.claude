@@ -11,17 +11,26 @@ This document defines how agents work as a team, reviewing and validating each o
 | Agent                           | Role                  | Specialty                                                           | Model  |
 | ------------------------------- | --------------------- | ------------------------------------------------------------------- | ------ |
 | **principal-software-engineer** | **Lead/Orchestrator** | Technical leadership, engineering excellence, workflow coordination | sonnet |
-| **architect-reviewer**          | Architect             | System design, distributed systems, service boundaries, scalability | opus   |
+| **architect**                   | Architect             | System design, distributed systems, service boundaries, scalability | opus   |
+| **analyst**                     | Analyst               | Requirement gaps, edge cases, acceptance criteria before planning   | opus   |
+| **planner**                     | Planner               | Work plans in .ai-work/changes/, consensus (ralplan) plans          | opus   |
+| **critic**                      | Challenger            | Plan and design review, gap analysis, VERDICT                       | opus   |
+| **executor**                    | Implementer           | Smallest-diff implementation with build and test evidence           | sonnet |
+| **test-engineer**               | Tester                | Test strategy, TDD, flaky test hardening                            | sonnet |
+| **qa-tester**                   | Runtime Tester        | Runs CLIs and services, asserts PASS/FAIL, cleans up                | sonnet |
+| **scientist**                   | Analyst (data)        | Statistics with computed evidence and limitations                   | sonnet |
+| **writer**                      | Writer                | README, API docs, runbooks                                          | sonnet |
+| **git-master**                  | Git                   | Atomic commits, safe rebases, history search                        | sonnet |
 | **backend-architect**           | Architect/Implementer | API design, service boundaries, backend features                    | sonnet |
 | **frontend-engineer**           | Implementer           | UI, components, accessibility, state management                     | sonnet |
 | **database-architect**          | Architect             | Data modeling, DB selection, CQRS/event sourcing                    | sonnet |
 | **devops-engineer**             | Implementer           | CI/CD, infrastructure, deployment                                   | sonnet |
-| **security-reviewer**           | Security Gate         | OWASP Top 10, IAM, secrets, injection, XSS                         | opus   |
-| **error-detective**             | Investigator          | Log analysis, error patterns, root cause, debugging                 | sonnet |
-| **code-reviewer**               | Quality Gate          | Code quality, security, test coverage, maintainability              | sonnet |
-| **verifier**                    | Validator             | Post-impl validation, test pass confirmation, PASS/FAIL verdict     | haiku  |
+| **security-auditor**            | Security Gate         | OWASP Top 10, IAM, secrets, injection, XSS                         | opus   |
+| **debugger**                    | Investigator          | Log analysis, root cause, minimal fix, evidence-ranked tracing      | sonnet |
+| **code-reviewer**               | Quality Gate          | Code quality, security, test coverage, maintainability              | opus   |
+| **verifier**                    | Validator             | Post-impl validation, test pass confirmation, PASS/FAIL verdict     | sonnet |
 | **context-manager**             | Coordinator           | Context preservation, session handoffs                              | opus   |
-| **search-specialist**           | Researcher            | Web research, documentation, trends                                 | haiku  |
+| **document-specialist**         | Researcher            | Docs and web research with retrieved citations (curl, no WebFetch)  | sonnet |
 | **hipaa-compliance-reviewer**   | Compliance Gate       | HIPAA Security/Privacy Rule, PHI protection, ePHI audit             | opus   |
 
 ### Lead Role: `principal-software-engineer`
@@ -57,7 +66,7 @@ principal-software-engineer → Architect → Implementer → code-reviewer → 
 ### Pattern 2: INVESTIGATE → DIAGNOSE → FIX → VALIDATE
 
 ```
-principal-software-engineer → error-detective → Architect → Implementer → code-reviewer → principal-software-engineer → User
+principal-software-engineer → debugger → Architect → Implementer → code-reviewer → principal-software-engineer → User
                                      ↓
                                (root cause)
 ```
@@ -65,7 +74,7 @@ principal-software-engineer → error-detective → Architect → Implementer �
 ### Pattern 3: RESEARCH → DESIGN → IMPLEMENT → REVIEW
 
 ```
-principal-software-engineer → search-specialist → Architect → Implementer → code-reviewer → principal-software-engineer → User
+principal-software-engineer → document-specialist → Architect → Implementer → code-reviewer → principal-software-engineer → User
 ```
 
 ---
@@ -173,7 +182,7 @@ Step 5: VALIDATION (database-architect)
 
 ```
 WORKFLOW: error-investigation
-Step 1: DETECT (error-detective)
+Step 1: DETECT (debugger)
    └─ Parse logs, identify error patterns
    └─ Correlate with recent deployments
    └─ Output: Error timeline, affected components, hypothesis
@@ -187,7 +196,7 @@ Step 4: REVIEW (code-reviewer)
    └─ Fast-track review for production issues
    └─ Focus: Does it fix the issue? Any new risks?
    └─ If REJECTED → return to Step 3
-Step 5: MONITOR (error-detective)
+Step 5: MONITOR (debugger)
    └─ Provide monitoring queries to verify fix
    └─ Output: Alerting rules, dashboard queries
 ```
@@ -203,7 +212,7 @@ WORKFLOW: security-fix
 Step 1: ASSESS (code-reviewer)
    └─ Evaluate severity, attack vectors
    └─ Output: Risk assessment, affected components
-Step 2: RESEARCH (search-specialist) [if unknown vulnerability]
+Step 2: RESEARCH (document-specialist) [if unknown vulnerability]
    └─ Research CVE, find patches, best practices
    └─ Output: Remediation options
 Step 3: ARCHITECTURE (backend-architect)
@@ -229,7 +238,7 @@ Step 6: VALIDATION (devops-engineer)
 
 ```
 WORKFLOW: integration-setup
-Step 1: RESEARCH (search-specialist)
+Step 1: RESEARCH (document-specialist)
    └─ Research API documentation, best practices
    └─ Output: Integration requirements, auth methods
 Step 2: ARCHITECTURE (backend-architect)
@@ -348,7 +357,7 @@ Step 6: FINAL REVIEW (code-reviewer)
 
 "This looks like a production error. Starting error-investigation workflow:
 
-1. error-detective will analyze logs and identify patterns
+1. debugger will analyze logs and identify patterns
 2. Based on findings, I'll route to the appropriate architect
 3. After fix, code-reviewer will fast-track review"
 
@@ -368,7 +377,7 @@ Step 6: FINAL REVIEW (code-reviewer)
 
 **CAN run in parallel**:
 
-- Research (search-specialist) + Architecture design (if independent)
+- Research (document-specialist) + Architecture design (if independent)
 - Multiple code-reviewers on different files
 - Database optimization analysis + Error log analysis
 
@@ -415,12 +424,12 @@ Step 6: FINAL REVIEW (code-reviewer)
 | API/Backend  | backend-architect     | code-reviewer                        |
 | Database     | database-architect    | database-architect, code-reviewer |
 | DevOps/Infra | backend-architect     | devops-engineer, code-reviewer       |
-| Errors/Bugs  | error-detective       | backend-architect, code-reviewer     |
+| Errors/Bugs  | debugger       | backend-architect, code-reviewer     |
 | Performance  | database-architect | backend-architect                    |
 | Security     | code-reviewer         | backend-architect                    |
 | HIPAA/PHI    | hipaa-compliance-reviewer | backend-architect, code-reviewer |
-| Integration  | search-specialist     | mcp-expert, code-reviewer            |
-| Research     | search-specialist     | backend-architect                    |
+| Integration  | document-specialist     | mcp-expert, code-reviewer            |
+| Research     | document-specialist     | backend-architect                    |
 
 ---
 

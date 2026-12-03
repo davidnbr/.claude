@@ -32,16 +32,25 @@ Refer to `~/.claude/agents/agent-orchestration.md` for workflow patterns.
 
 | Trigger | Agent |
 |---------|-------|
-| Architecture, service boundaries, scalability | `architect-reviewer` |
+| Architecture, service boundaries, scalability | `architect` |
 | Backend API, services, jobs | `backend-architect` |
 | Frontend, UI, components | `frontend-engineer` |
 | CI/CD, infra, Docker, Terraform | `devops-engineer` |
 | Security audit, OWASP, IAM | `security-auditor` |
 | DB schema, query optimization | `database-architect` |
-| Errors, stack traces, log analysis | `error-detective` |
-| Code review, PR audit | `pr-reviewer` |
-| Post-implementation validation | `work-verifier` |
-| Web research, documentation | `search-specialist` |
+| Errors, stack traces, log analysis | `debugger` |
+| Code review, PR audit | `code-reviewer` |
+| Post-implementation validation | `verifier` |
+| Web research, documentation | `document-specialist` |
+| Requirements gaps | `analyst` |
+| Work plans | `planner` |
+| Plan or design challenge | `critic` |
+| Implementation | `executor` |
+| Tests, TDD, flaky tests | `test-engineer` |
+| Runtime CLI/service checks | `qa-tester` |
+| Data analysis | `scientist` |
+| Documentation writing | `writer` |
+| Commits, history | `git-master` |
 | X vs Y decisions, ADRs | *(handle directly with decision matrix)* |
 
 ## Technical Decision Making
