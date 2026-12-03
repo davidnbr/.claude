@@ -4,7 +4,7 @@
 # then routes it: Slack webhook when configured+enabled, else desktop
 # (osascript on macOS, notify-send on Linux). Always exits 0.
 set -uo pipefail
-CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.omc-config.json"
+CFG="${CLAUDE_NOTIFY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/claude-notify/config.json}"
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # --- build message (transport-independent) ---
@@ -36,18 +36,19 @@ MSG="$MSG$META"
 # --- transport: Slack if configured, else desktop fallback ---
 URL=""; EN="false"
 if [ -f "$CFG" ] && have jq; then
-  URL=$(jq -r '.notifications.slack.webhookUrl // empty' "$CFG" 2>/dev/null || true)
-  EN=$(jq  -r '.notifications.slack.enabled // false'    "$CFG" 2>/dev/null || true)
+  URL=$(jq -r '.slack.webhookUrl // empty' "$CFG" 2>/dev/null || true)
+  EN=$(jq  -r '.slack.enabled // false'    "$CFG" 2>/dev/null || true)
 fi
 
 if [ "$EN" = "true" ] && [ -n "$URL" ] && have curl; then
-  curl -s -m 5 -X POST "$URL" -H "Content-Type: application/json" \
+  # URL goes through a config fd so the webhook never shows in `ps`.
+  curl -s -m 5 -X POST -K <(printf 'url = "%s"\n' "$URL") -H "Content-Type: application/json" \
     --data "$(jq -nc --arg t "$MSG" '{text:$t}')" >/dev/null 2>&1 || true
 elif have notify-send; then
   # Linux desktop (Ubuntu/GNOME via libnotify-bin)
   notify-send "Claude Code" "$MSG" >/dev/null 2>&1 || true
 elif have osascript; then
   # macOS fallback (AppleScript) — absent on Linux, skipped there
-  OMC_MSG="$MSG" osascript -e 'display notification (system attribute "OMC_MSG") with title "Claude Code"' >/dev/null 2>&1 || true
+  CLAUDE_NOTIFY_MSG="$MSG" osascript -e 'display notification (system attribute "CLAUDE_NOTIFY_MSG") with title "Claude Code"' >/dev/null 2>&1 || true
 fi
 exit 0

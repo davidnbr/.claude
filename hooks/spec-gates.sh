@@ -2,16 +2,15 @@
 # spec-gates.sh — PreToolUse(Bash) delivery gates.
 #
 # Gates (only in repos that use spec-driven tooling — graceful no-op elsewhere):
-#   git commit     -> a spec .md under _bmad-output/ or openspec/ must be
-#                     updated since the last commit (findings ledger).
+#   git commit     -> a spec .md under _bmad-output/, openspec/ or .ai-work/
+#                     must be updated since the last commit (findings ledger).
 #   git push       -> a recent spec .md must record a verdict line
 #                     "Adversarial review: PASSED (round N, YYYY-MM-DD)" dated
-#                     today or yesterday, or the same in .omc/state/adversarial-verdict.
+#                     today or yesterday.
 #   gh pr create/edit (any code change; docs-only diffs exempt) -> a
-#                     behavior-delta table must exist in a recent spec .md or
-#                     .omc/state/delta-table.md, AND coverage evidence (a
-#                     "Coverage" heading or "coverage ladder" section) in a
-#                     recent spec .md or .omc/state/coverage.md.
+#                     behavior-delta table must exist in a recent spec .md,
+#                     AND coverage evidence (a "Coverage" heading or
+#                     "coverage ladder" section) in a recent spec .md.
 #
 # Spec-dir resolution follows trackedness: a git-tracked spec dir is gated in the
 # worktree (it travels with the branch); an ignored one has no worktree copy at
@@ -21,7 +20,7 @@
 # is the exception — it is read from this worktree alone, because the main
 # checkout's ignored spec dir is shared by every linked worktree.
 #
-# Escape hatches: OMC_SKIP_HOOKS contains "spec-gates", or repo has neither
+# Escape hatches: CLAUDE_SKIP_HOOKS contains "spec-gates", or repo has no
 # spec directory. Blocking emits permissionDecision=deny with the reason.
 set -u
 
@@ -38,7 +37,7 @@ CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null) |
 CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
 [ -z "$CMD" ] && exit 0
 
-case ",${OMC_SKIP_HOOKS:-}," in *,spec-gates,*|*,all,*) exit 0 ;; esac
+case ",${CLAUDE_SKIP_HOOKS:-}," in *,spec-gates,*|*,all,*) exit 0 ;; esac
 
 # Which gate does this command hit? (regex over the whole string: compound
 # commands like `git add … && git commit …` must still be caught)
@@ -89,14 +88,10 @@ for d in _bmad-output openspec .ai-work; do
   fi
   [ -d "$ROOT/$d" ] && LOCAL_SPEC_DIRS+=("$ROOT/$d")
 done
-# No spec tooling: fall back to .omc/state artifacts if this is an
-# OMC-initialized project; plain repos (neither marker) are ungated.
-if [ ${#SPEC_DIRS[@]} -eq 0 ]; then
-  [ -d "$ROOT/.omc" ] || [ -d "${MAIN_ROOT:-/nonexistent}/.omc" ] || exit 0
-  SPEC_DIRS=("$ROOT/.omc/state")
-  mkdir -p "$ROOT/.omc/state" 2>/dev/null
-fi
-[ ${#LOCAL_SPEC_DIRS[@]} -eq 0 ] && LOCAL_SPEC_DIRS=("$ROOT/.omc/state")
+# No spec tooling: plain repos are ungated.
+[ ${#SPEC_DIRS[@]} -eq 0 ] && exit 0
+# Spec dirs only in the main checkout: an empty list would make find scan ".".
+[ ${#LOCAL_SPEC_DIRS[@]} -eq 0 ] && LOCAL_SPEC_DIRS=("$ROOT/.ai-work")
 
 LAST_COMMIT_TS=$(git log -1 --format=%ct 2>/dev/null || echo 0)
 BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
@@ -145,7 +140,7 @@ case "$GATE" in
     [ -n "$(fresh_spec_mds)" ] && exit 0
     MARKER=""
     [ "${MAIN_ROOT:-$ROOT}" != "$ROOT" ] && MARKER=" A ledger outside this worktree is shared with every other worktree, so it only counts if it carries a line reading exactly 'Branch: ${BRANCH}'."
-    deny "spec-gates: no spec .md under ${SPEC_DIRS[*]} was updated since the last commit. Record findings/decisions in the story or spec doc (with a change-log row), then retry.${MARKER} Escape hatch: OMC_SKIP_HOOKS=spec-gates."
+    deny "spec-gates: no spec .md under ${SPEC_DIRS[*]} was updated since the last commit. Record findings/decisions in the story or spec doc (with a change-log row), then retry.${MARKER} Escape hatch: CLAUDE_SKIP_HOOKS=spec-gates."
     ;;
   push)
     # A bare "PASSED" anywhere in a week-old ledger satisfied this gate; require
@@ -153,8 +148,7 @@ case "$GATE" in
     VERDICT_RE="Adversarial review: PASSED \(round [0-9]+, ($(date +%F)|$(date -d yesterday +%F 2>/dev/null || date -v-1d +%F))\)"
     RECENT=$(recent_spec_mds)
     if [ -n "$RECENT" ] && printf '%s\n' "$RECENT" | xargs -r grep -lE "$VERDICT_RE" >/dev/null 2>&1; then exit 0; fi
-    if [ -f "$ROOT/.omc/state/adversarial-verdict" ] && grep -qE "$VERDICT_RE" "$ROOT/.omc/state/adversarial-verdict" 2>/dev/null; then exit 0; fi
-    deny "spec-gates: no current PASSED verdict found in this worktree. A recent spec .md (${LOCAL_SPEC_DIRS[*]}) or ${ROOT}/.omc/state/adversarial-verdict must contain a line of the form 'Adversarial review: PASSED (round N, YYYY-MM-DD)' dated today or yesterday. Evidence from another worktree does not count. Escape hatch: OMC_SKIP_HOOKS=spec-gates."
+    deny "spec-gates: no current PASSED verdict found in this worktree. A recent spec .md (${LOCAL_SPEC_DIRS[*]}) must contain a line of the form 'Adversarial review: PASSED (round N, YYYY-MM-DD)' dated today or yesterday. Evidence from another worktree does not count. Escape hatch: CLAUDE_SKIP_HOOKS=spec-gates."
     ;;
   pr)
     # Local ref only — `git remote show origin` hits the network and can hang.
@@ -172,20 +166,18 @@ case "$GATE" in
     RECENT=$(recent_spec_mds)
     DELTA_OK="" COV_OK=""
     if [ -n "$RECENT" ] && printf '%s\n' "$RECENT" | xargs -r grep -li 'behavior[- ]delta' >/dev/null 2>&1; then DELTA_OK=1; fi
-    [ -s "$ROOT/.omc/state/delta-table.md" ] && DELTA_OK=1
     # Coverage evidence: a "Coverage" heading or the phrase "coverage ladder" in
-    # a recent ledger, or the .omc/state mirror. Substring "coverage" alone is
-    # too loose (appears in ordinary prose).
+    # a recent ledger. Substring "coverage" alone is too loose (appears in
+    # ordinary prose).
     if [ -n "$RECENT" ] && printf '%s\n' "$RECENT" | xargs -r grep -liE '^#{1,6}[[:space:]]+coverage|coverage ladder' >/dev/null 2>&1; then COV_OK=1; fi
-    [ -s "$ROOT/.omc/state/coverage.md" ] && COV_OK=1
     [ -n "$DELTA_OK" ] && [ -n "$COV_OK" ] && exit 0
     MISSING=""
-    [ -z "$DELTA_OK" ] && MISSING="a behavior-delta table (a 'Behavior delta' section in a recent spec .md — one row per run type, before vs after — or .omc/state/delta-table.md)"
+    [ -z "$DELTA_OK" ] && MISSING="a behavior-delta table (a 'Behavior delta' section in a recent spec .md — one row per run type, before vs after)"
     if [ -z "$COV_OK" ]; then
       [ -n "$MISSING" ] && MISSING="${MISSING} AND "
-      MISSING="${MISSING}coverage evidence (a 'Coverage' heading or 'coverage ladder' section listing each rung ran or skip-reasoned, in a recent spec .md or .omc/state/coverage.md)"
+      MISSING="${MISSING}coverage evidence (a 'Coverage' heading or 'coverage ladder' section listing each rung ran or skip-reasoned, in a recent spec .md)"
     fi
-    deny "spec-gates: this branch changes code but ${MISSING} was not found. Record it, then retry. Escape hatch: OMC_SKIP_HOOKS=spec-gates."
+    deny "spec-gates: this branch changes code but ${MISSING} was not found. Record it, then retry. Escape hatch: CLAUDE_SKIP_HOOKS=spec-gates."
     ;;
 esac
 exit 0

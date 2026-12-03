@@ -10,7 +10,7 @@ bash -n "$HOOK" || { echo "FAIL: syntax"; exit 1; }
 echo "PASS: bash -n"
 
 # Repo: origin/main + feature branch touching a code file.
-git init -q "$T/repo"; cd "$T/repo"
+git init -q "$T/repo"; cd "$T/repo" || exit 1
 git config user.email t@t; git config user.name t
 mkdir -p apps _bmad-output
 echo base > apps/base.yaml
@@ -54,12 +54,14 @@ OUT=$(run_hook)
 [ -z "$OUT" ] && echo "PASS: delta + coverage heading -> allow" || { echo "FAIL: coverage heading not honored: $OUT"; exit 1; }
 rm _bmad-output/coverage.md
 
-# Case 5: coverage via .omc/state mirror -> allow.
-mkdir -p .omc/state
-printf 'unit: ran\n' > .omc/state/coverage.md
+# Case 5: delta without coverage -> deny (coverage named).
 OUT=$(run_hook)
-[ -z "$OUT" ] && echo "PASS: coverage via .omc mirror -> allow" || { echo "FAIL: .omc coverage mirror not honored: $OUT"; exit 1; }
-rm -rf .omc
+echo "$OUT" | grep -q '"permissionDecision":"deny"' && echo "$OUT" | grep -q 'coverage evidence' \
+  && echo "PASS: delta without coverage -> deny" || { echo "FAIL: missing coverage not denied: $OUT"; exit 1; }
+
+# Case 5b: escape hatch CLAUDE_SKIP_HOOKS.
+OUT=$(CLAUDE_SKIP_HOOKS=spec-gates run_hook)
+[ -z "$OUT" ] && echo "PASS: CLAUDE_SKIP_HOOKS=spec-gates skips" || { echo "FAIL: CLAUDE_SKIP_HOOKS ignored: $OUT"; exit 1; }
 
 # Case 6: coverage alone ("coverage ladder" phrase), no delta -> deny naming delta only.
 rm _bmad-output/delta.md
@@ -79,15 +81,15 @@ echo "$OUT" | grep -q '"permissionDecision":"deny"' \
   && echo "PASS: unresolvable base -> deny (fail-closed)" \
   || { echo "FAIL: unresolvable base not denied: $OUT"; exit 1; }
 
-# Case 8: plain repo (no spec dirs, no .omc) -> graceful no-op.
-git init -q "$T/plain"; cd "$T/plain"
+# Case 8: plain repo (no spec dirs) -> graceful no-op.
+git init -q "$T/plain"; cd "$T/plain" || exit 1
 git config user.email t@t; git config user.name t
 echo a > code.py; git add -A; git commit -q --no-verify -m init
 OUT=$(run_hook)
 [ -z "$OUT" ] && echo "PASS: plain repo -> ungated" || { echo "FAIL: plain repo gated: $OUT"; exit 1; }
 
 # Case 9: .ai-work as the only spec dir -> gated, evidence in tasks.md honored.
-git init -q "$T/aiw"; cd "$T/aiw"
+git init -q "$T/aiw"; cd "$T/aiw" || exit 1
 git config user.email t@t; git config user.name t
 mkdir -p .ai-work/changes/01-x
 echo x > .ai-work/changes/01-x/tasks.md
@@ -104,5 +106,20 @@ echo "$OUT" | grep -q '"permissionDecision":"deny"' \
 printf '## Behavior delta\n| a | b |\n## Coverage\n| unit | ran |\n' > .ai-work/changes/01-x/tasks.md
 OUT=$(run_hook)
 [ -z "$OUT" ] && echo "PASS: .ai-work tasks.md evidence -> allow" || { echo "FAIL: .ai-work evidence not honored: $OUT"; exit 1; }
+
+# Case 10: ignored .ai-work exists only in the main checkout. Push from a linked
+# worktree must not scan the worktree root: a verdict in a stray .md there must not count.
+git init -q "$T/wt-main"; cd "$T/wt-main" || exit 1
+git config user.email t@t; git config user.name t
+echo '/.ai-work/' > .gitignore; echo a > code.py
+git add -A; git commit -q --no-verify -m init
+mkdir -p .ai-work; echo x > .ai-work/tasks.md
+git worktree add -q -b feat2 "$T/wt-feat"
+cd "$T/wt-feat" || exit 1
+printf 'Adversarial review: PASSED (round 1, %s)\n' "$(date +%F)" > stray.md
+OUT=$(printf '{"tool_input":{"command":"git push"},"cwd":"%s"}' "$PWD" | bash "$HOOK")
+echo "$OUT" | grep -q '"permissionDecision":"deny"' \
+  && echo "PASS: worktree push ignores verdict outside spec dirs" \
+  || { echo "FAIL: worktree push scanned repo root: $OUT"; exit 1; }
 
 echo "ALL PASS"

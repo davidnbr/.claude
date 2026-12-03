@@ -9,7 +9,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 RAW=""
 [ -t 0 ] || RAW=$(cat 2>/dev/null || true)
 
-LOG="$HOME/.claude/hooks/stop-notify.log"
+HOOKS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks"
+LOG="$HOOKS/stop-notify.log"
 logline() { printf '%s %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true; }
 
 if [ -n "$RAW" ] && have jq; then
@@ -29,7 +30,7 @@ if [ -n "$RAW" ] && have jq; then
   [ "$ACTIVE" = "true" ] && { logline "skip sid=$SID reason=stop_hook_active"; exit 0; }
   # Skip while background tasks (subagents/teammates/shells/etc.) still run.
   # Count only real in-flight work. Ignore persistent listeners
-  # ("monitor", "MCP task" — e.g. claude-mem/OMC MCP watchers) that can
+  # ("monitor", "MCP task" — e.g. MCP server watchers) that can
   # sit in the array indefinitely and would suppress the ping forever.
   BG=$(printf '%s' "$RAW" | jq -r '[(.background_tasks // [])[] | select(.type != "monitor" and .type != "MCP task")] | length' 2>/dev/null || echo 0)
   BGDUMP=$(printf '%s' "$RAW" | jq -c '.background_tasks // []' 2>/dev/null || echo '[]')
@@ -40,5 +41,5 @@ if [ -n "$RAW" ] && have jq; then
   logline "notify sid=$SID"
 fi
 
-printf '%s' "$RAW" | "$HOME/.claude/hooks/slack-notify.sh" "✅ Finished"
+printf '%s' "$RAW" | "$HOOKS/slack-notify.sh" "✅ Finished"
 exit 0
