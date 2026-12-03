@@ -229,14 +229,6 @@
     "frontend-design@claude-plugins-official": false,
     "playwright@claude-plugins-official": false
   },
-  "extraKnownMarketplaces": {
-    "ui-ux-pro-max-skill": {
-      "source": {
-        "source": "github",
-        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
-      }
-    }
-  },
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false,

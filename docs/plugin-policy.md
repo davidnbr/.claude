@@ -21,7 +21,7 @@ The useful parts are kept here as plain files: skills in `skills/`, agents in `a
 Allowed marketplaces:
 
 - `anthropics/claude-plugins-official`.
-- `nextlevelbuilder/ui-ux-pro-max-skill`, only for one personal project at local scope. Remove this entry from the managed file on machines that do not need it.
+- `nextlevelbuilder/ui-ux-pro-max-skill`, only for one personal project at local scope. That project declares the marketplace in its own untracked `.claude/settings.local.json`. The shared `settings.json` must never list it. Remove this entry from the managed file on machines that do not need it, such as the Windows PC.
 
 ## Set up on Linux
 

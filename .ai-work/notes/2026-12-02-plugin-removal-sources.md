@@ -26,3 +26,8 @@
 | `plugins/cache/thedotmack/claude-mem/17.1.1/hooks/hooks.json`, `scripts/*.cjs` (grep only) | claude-mem hook events, provider keys, PostHog telemetry default on, cloud-sync keys | VERIFIED |
 | `plugins/cache/omc/oh-my-claudecode/5.3.0/docs/shipyard.md` | Shipyard is OMC's delivery methodology behind drydock, ask-navigator, launch, minimal-code-discipline | VERIFIED |
 | https://code.claude.com/docs/en/sub-agents.md "Available tools" | `AskUserQuestion` is removed from every subagent, so the planner agent cannot interview | VERIFIED |
+| https://code.claude.com/docs/en/settings-reference.md `extraKnownMarketplaces` | Claude Code registers each listed marketplace it does not know; the trust gate applies only to repository `.claude/settings*.json` | VERIFIED (2026-12-03) |
+| https://code.claude.com/docs/en/settings-reference.md `enabledPlugins` | No entry or `false` keeps a plugin off; managed `true` cannot be turned off by user `false`; project beats user | VERIFIED (2026-12-03) |
+| https://code.claude.com/docs/en/settings-reference.md `enabledMcpjsonServers`, `enableAllProjectMcpServers` | Approve `.mcp.json` servers; neither key is in our `settings.json` | VERIFIED (2026-12-03) |
+| https://code.claude.com/docs/en/mcp.md "Project scope", "Project server approvals and workspace trust", "User scope" | `.mcp.json` is per project and asks per server in interactive sessions; `claude -p` and SDK load them without asking; user-scope servers live in `~/.claude.json`; `disabledMcpjsonServers` in any settings file rejects a server | VERIFIED (2026-12-03) |
+| https://code.claude.com/docs/en/plugins/org.md line 83 | A `name@claude-plugins-official: true` entry registers the official marketplace; we have only `false` entries | VERIFIED (2026-12-03) |
