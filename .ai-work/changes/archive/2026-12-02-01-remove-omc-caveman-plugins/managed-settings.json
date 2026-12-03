@@ -1,0 +1,6 @@
+{
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "anthropics/claude-plugins-official" },
+    { "source": "github", "repo": "nextlevelbuilder/ui-ux-pro-max-skill" }
+  ]
+}
