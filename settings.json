@@ -4,9 +4,7 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING": "1",
     "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1",
-    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
-    "OMC_DISABLE_TOOLS": "wiki,memory"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "attribution": {
     "commit": "",
@@ -91,10 +89,8 @@
       "Edit(~/.bash_profile)",
       "Edit(~/.profile)",
       "Edit(~/.zshrc)",
-      "Read(~/.claude/.omc-config.json)",
-      "Edit(~/.claude/.omc-config.json)",
-      "Bash(*omc-config.json*)",
-      "Bash(*.omc-config*)",
+      "Read(~/.config/claude-notify/**)",
+      "Edit(~/.config/claude-notify/**)",
       "Read(~/.claude.json)",
       "Read(//**/*.tfstate)",
       "Read(//**/*.tfstate.*)",
@@ -157,16 +153,25 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/strip-omc-memory-hooks.mjs\""
+            "command": "bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/ai-work-resume.sh\"",
+            "timeout": 10
           }
         ]
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/block-plugin-install.sh\""
+          }
+        ]
+      },
       {
         "matcher": "Bash",
         "hooks": [
@@ -185,39 +190,6 @@
             "statusMessage": "Checking spec-driven delivery gates"
           }
         ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/reporag-dupcheck.py"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "mcp_tool",
-            "server": "reporag",
-            "tool": "index_codebase",
-            "input": {
-              "path": "${cwd}"
-            }
-          }
-        ]
-      },
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/reporag-hint.py"
-          }
-        ]
       }
     ],
     "Stop": [
@@ -225,7 +197,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/hooks/slack-notify-stop.sh"
+            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/slack-notify-stop.sh"
           }
         ]
       }
@@ -235,46 +207,29 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/hooks/slack-notify.sh \"🔔 Action needed\""
+            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/slack-notify.sh \"🔔 Action needed\""
           }
         ]
       }
     ]
   },
-  "workflowKeywordTriggerEnabled": false,
   "enableWorkflows": false,
+  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
-    "command": "sh ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hud/omc-hud-cache.sh ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hud/omc-hud.mjs"
+    "command": "bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline.sh\""
   },
   "enabledPlugins": {
-    "claude-mem@thedotmack": true,
     "ralph-loop@claude-plugins-official": false,
     "context7@claude-plugins-official": false,
-    "oh-my-claudecode@omc": true,
     "pyright-lsp@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": false,
-    "caveman@caveman": true,
     "gopls-lsp@claude-plugins-official": false,
     "cloudflare@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
-    "playwright@claude-plugins-official": false,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": false
+    "playwright@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
-    "omc": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/Yeachan-Heo/oh-my-claudecode.git"
-      }
-    },
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      },
-      "autoUpdate": true
-    },
     "ui-ux-pro-max-skill": {
       "source": {
         "source": "github",
@@ -319,6 +274,10 @@
     }
   },
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "skipDangerousModePermissionPrompt": false,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
@@ -327,5 +286,6 @@
   "autoCompactEnabled": true,
   "teammateMode": "in-process",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }

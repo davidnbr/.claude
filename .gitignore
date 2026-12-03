@@ -2,11 +2,13 @@
 # Claude Code and company policy add runtime files over time; they stay ignored by default.
 /*
 !/.gitignore
+!/.ai-work/
 !/CLAUDE.md
 !/RTK.md
 !/.mcp.json
 !/settings.json
 !/statusline-command.ps1
+!/statusline.sh
 !/agents/
 !/commands/
 !/docs/
@@ -18,8 +20,8 @@
 # Inside shared folders
 /skills/synced/
 /skills/.trash/
-hooks/reporag-*
 .caveman-*
+.omc/
 __pycache__/
 *.log
 
