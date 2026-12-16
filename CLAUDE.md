@@ -124,7 +124,7 @@ Create each subfolder only when its first file needs it.
 |---|---|---|
 | `roadmap.md` | The human view of all work: Changes table (status, one-line goal, next step), Pending by topic, Recently done, Learnings. Format and cell limits: `~/.claude/skills/session-close/roadmap-format.md`. History stays in ledgers. | A change is created, changes status or is archived. An item opens or closes. A session ends. |
 | `explorations/` | Investigations, research, findings and verifications with sources. One file per topic: `YYYY-MM-DD-<topic>.md`. Tag each claim VERIFIED, PARTIAL or OPEN. | You investigate something that is not yet a change. |
-| `changes/NN-<change-name>/` | One epic or large story. `NN` is two digits, the next free number across `changes/` and `changes/archive/`, never reused. `<change-name>` is short kebab-case and starts with a verb. | Work is agreed and has more than one task. |
+| `changes/NN-<change-name>/` | One story: an outcome with a Definition of Done, sized to finish in 2 weeks or less, with 8 open tasks or fewer. Bigger work becomes several changes under one roadmap topic. Size rules: `~/.claude/skills/session-close/roadmap-format.md` "Change size". `NN` is two digits, the next free number across `changes/` and `changes/archive/`, never reused. `<change-name>` is short kebab-case and starts with a verb. | Work is agreed and has more than one task. |
 | `changes/NN-<change-name>/specs/spec.md` | Technical spec: scope, design, constraints, sources, and requirements as `#### Scenario:` blocks (Given / When / Then). Optional. | The change needs a design that someone must review. |
 | `changes/NN-<change-name>/tasks.md` | Task checklist and the ledger for the change. | Always, for every change. |
 | `changes/archive/YYYY-MM-DD-NN-<change-name>/` | Finished changes, moved here whole. The date is the archive date. | All tasks are checked or explicitly dropped, and gate artifacts exist if the change was gated. |
@@ -136,8 +136,9 @@ Create each subfolder only when its first file needs it.
 ```markdown
 # NN-<change-name>
 
-Status: proposed | in-progress | blocked | done
+Status: proposed | in-progress | blocked | deferred | done | moved
 Spec: specs/spec.md (or n/a)
+DoD: <the state that makes this change done, one line>
 
 ## Tasks
 - [ ] 1.1 <task>

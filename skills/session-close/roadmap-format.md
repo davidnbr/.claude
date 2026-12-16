@@ -28,6 +28,9 @@ Updated: YYYY-MM-DD | Focus: <one line: what is active now>
 
 ## Learnings
 - <one line, a rule the next session must know> ([finding](notes/findings.md))
+
+## Explorations
+- [YYYY-MM-DD-<topic>](explorations/YYYY-MM-DD-<topic>.md)
 ```
 
 ## Rules
@@ -45,16 +48,40 @@ Updated: YYYY-MM-DD | Focus: <one line: what is active now>
 - **Pending by topic**: one row per topic with open work. A topic is a change, a session with open
   Next or Open questions, or an OPEN finding. `Open items` is 25 words or fewer. Give task
   numbers or a short list, not the story. Remove the row when its last item closes.
+- A topic owned by another roadmap gets one pointer row: `Owned by another roadmap` and the path.
+  Never copy its story. Its Planner task belongs to the owner project.
 - **Recently done**: one row per finished task group, archive or closed topic in the last 30
   days. Delete rows older than 30 days. The ledger keeps the full record.
 - **Learnings**: 7 bullets or fewer, each a rule or fact that changes how the next session works.
   Link the note that holds the evidence. Drop a bullet when it moves into a CLAUDE.md file.
+- **Explorations**: one link per exploration file, oldest first. Optional.
+- `Status:` in each `tasks.md` is one word from the Status list. Put the reason in the ledger. The
+  collector prints `BAD STATUS` for anything else.
 - Never put any of these in a roadmap cell: dates of past steps, server lists, command output,
   evidence, "Update YYYY-MM-DD" add-ons, secrets, personal data or customer data. Those go in the
   ledger, a note or an exploration.
-- A cell that needs more than its limit is a sign that the change is too big. Propose a split.
+- A cell that needs more than its limit is a sign that the change is too big. Propose a split
+  (see "Change size").
 - Planner key: each Changes row maps to the Planner task `[<project>] NN-<change-name>`. Each
   Pending-by-topic row with no change maps to `[<project>] topic: <Topic>`. Keep these names stable.
+  Existing milestone tasks can link to the same change; buckets and links: SKILL.md "Planner updates".
+
+## Change size
+
+A change is a story, a roadmap topic is the epic, and a task is one work item.
+
+- **Change**: one outcome a person can check, with a `DoD:` line under `Spec:` in `tasks.md`.
+  Size it to finish in 2 weeks or less, with 8 open tasks or fewer.
+- **Task**: one session or less, with one check that proves it is done.
+- **Split** bigger work into several changes under one Pending-by-topic row. Split by outcome
+  (each change gives a result on its own), not by layer or by tool.
+- The collector prints `LARGE` (more than 8 open tasks) and `LONG` (`in-progress` or `blocked`,
+  more than 30 days since the first ledger row). These are size flags, not sync gaps.
+- Never split an existing change without the user's go. Propose the split, then record the
+  decision in the ledger. Add a `DoD:` line when a session next works on a change without one.
+- Sources: Scrum Guide 2020 (an item is ready when it can be Done within one Sprint; a Sprint is
+  one month or less; work items of one day or less), Atlassian (stories fit a 1 to 2 week
+  sprint), INVEST "Small". The limit of 8 tasks is a local judgment.
 
 ## Moving an old roadmap to this format
 

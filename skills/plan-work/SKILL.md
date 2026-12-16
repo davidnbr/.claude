@@ -29,6 +29,8 @@ Follow `~/.claude/CLAUDE.md` "Work Organization". A project `_bmad-output/`, `op
 - `.ai-work/changes/NN-<verb-name>/specs/spec.md`: the design, when someone must review it.
 - One row in `.ai-work/roadmap.md` with status `proposed`.
 
+Size check before you write `tasks.md` ("Change size" in `~/.claude/skills/session-close/roadmap-format.md`): a `DoD:` line, 8 tasks or fewer, each task one session or less with one check that proves it. If the work is bigger, plan several changes under one roadmap topic, each with its own outcome, and ask the user which one comes first.
+
 ## Interview mode
 
 1. Classify each question before you ask it.
