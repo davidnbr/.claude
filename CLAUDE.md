@@ -122,7 +122,7 @@ Create each subfolder only when its first file needs it.
 
 | Path | Holds | Write it when |
 |---|---|---|
-| `roadmap.md` | High-level view of all work. One row per change: number and name, status, one-line goal, link to its folder. | A change is created, changes status or is archived. |
+| `roadmap.md` | The human view of all work: Changes table (status, one-line goal, next step), Pending by topic, Recently done, Learnings. Format and cell limits: `~/.claude/skills/session-close/roadmap-format.md`. History stays in ledgers. | A change is created, changes status or is archived. An item opens or closes. A session ends. |
 | `explorations/` | Investigations, research, findings and verifications with sources. One file per topic: `YYYY-MM-DD-<topic>.md`. Tag each claim VERIFIED, PARTIAL or OPEN. | You investigate something that is not yet a change. |
 | `changes/NN-<change-name>/` | One epic or large story. `NN` is two digits, the next free number across `changes/` and `changes/archive/`, never reused. `<change-name>` is short kebab-case and starts with a verb. | Work is agreed and has more than one task. |
 | `changes/NN-<change-name>/specs/spec.md` | Technical spec: scope, design, constraints, sources, and requirements as `#### Scenario:` blocks (Given / When / Then). Optional. | The change needs a design that someone must review. |
@@ -201,6 +201,7 @@ Never put evidence, command output, findings, raw transcripts, secrets, PII or c
   `notes/findings.md`. Research results stay in the exploration file.
 - When an exploration turns into work, create the change and link the exploration from `spec.md` or `tasks.md`.
 - Update `roadmap.md` in the same step as a change status update or archive move.
+- At session end, run `/session-close`: ledger pass, roadmap sync, pending list, handoff prompt, Planner updates.
 - Archive with `git mv`, then fix links in `roadmap.md` and in session files that point to the change.
 - Append to ledgers. Never rewrite earlier rows.
 - Gate artifacts (verdict line, `## Behavior delta`, `## Coverage`) go in the change's `tasks.md`,
@@ -235,6 +236,12 @@ Rules that are NEVER optional:
 - Say "I could not verify this" instead of guessing
 - Never reconstruct URLs from memory — only cite URLs returned by tool calls
 - Flag uncertainty explicitly; do not paper over it with confident-sounding prose
+- Validate your own inferences before you report them. When you reach an inference
+  (a cause, the meaning of a value, "this may mean X"), search for evidence for and
+  against it in the same turn: release notes, changelogs, Message Center or service
+  health posts, known-issue pages, vendor blogs, Q&A threads. Do not wait for the user
+  to ask. Report it as an inference only after the search, and say what you searched
+  and what you did not find.
 
 ## Empirical Verification Protocol (MANDATORY — extends Verified Answer)
 
