@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Read-only. For each .ai-work/roadmap.md under the given roots: open tasks per change and roadmap sync gaps.
+# Counts top-level task boxes above "## Ledger" only: sub-items and copied history are not tasks.
 # Builtins and one awk per roadmap: each process start is slow on endpoint-protected Windows hosts.
 set -u
 shopt -s nullglob
@@ -44,9 +45,10 @@ for root in "$@"; do
           if (days > 30) printf "LONG: %s (%s, %d days > 30)\n", f, s, days
         }
       }
-      FNR == 1 { flush(); f = FILENAME; sub(/.*\/changes\//, "changes/", f); sub(/\/[^\/]*$/, "", f); s = ""; n = 0; buf = ""; first = ""; delete rows; delete last }
+      FNR == 1 { flush(); f = FILENAME; sub(/.*\/changes\//, "changes/", f); sub(/\/[^\/]*$/, "", f); s = ""; n = 0; buf = ""; first = ""; ledger = 0; delete rows; delete last }
+      /^## Ledger/ { ledger = 1 }
       s == "" && /^Status:/ { s = $0; sub(/^Status:[ \t]*/, "", s) }
-      /^[ \t]*- \[ \]/ { open[++n] = substr($0, 1, 160); ids[n] = match($0, id_re) ? substr($0, RSTART, RLENGTH) : "" }
+      !ledger && /^- \[ \]/ { open[++n] = substr($0, 1, 160); ids[n] = match($0, id_re) ? substr($0, RSTART, RLENGTH) : "" }
       /^\| [0-9]{4}-[0-9]{2}-[0-9]{2} \|/ { d = substr($0, 3, 10); if (first == "" || d < first) first = d
         split($0, col, "|"); cell = col[3]; delete seen
         while (match(cell, id_re)) {

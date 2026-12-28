@@ -20,7 +20,7 @@ latest=""
   echo "Resume point from $dir. Read the linked files before you edit."
   if [ -f "$dir/roadmap.md" ]; then
     echo "## roadmap.md"
-    grep -E '^\|' "$dir/roadmap.md" | head -40
+    awk '/^## /{p = ($0 !~ /^## (Recently done|Closed changes|Learnings|Explorations)[[:space:]]*$/); h = $0; next} p && /^\|/{if (h) print "#" h; h = ""; print}' "$dir/roadmap.md" | head -50
   fi
   if [ -n "$latest" ]; then
     echo "## Latest session: ${latest#"$dir"/}"

@@ -9,11 +9,16 @@ blocked, what comes next and what finished lately. History lives in ledgers, not
 # Roadmap: <project>
 Updated: YYYY-MM-DD | Focus: <one line: what is active now>
 
-## Changes
+## In progress
 | # | Change | Status | Goal | Next step | Updated |
 |---|---|---|---|---|---|
 | 01 | [add-backup-alerts](changes/01-add-backup-alerts/tasks.md) | in-progress | Email alert when a nightly backup fails | Task 1.3: test the alert on one VM (owner) | 2026-12-16 |
 | 02 | [plan-dns-move](changes/02-plan-dns-move/tasks.md) | blocked | Move internal DNS zones to Azure Private DNS | Waits for the network team decision on forwarders | 2026-12-10 |
+
+## Backlog
+| # | Change | Status | Goal | Next step | Updated |
+|---|---|---|---|---|---|
+| 04 | [test-restore-drill](changes/04-test-restore-drill/tasks.md) | proposed | Restore one VM from backup and time it | Waits for change 01 | 2026-12-12 |
 
 ## Pending by topic
 | Topic | Open items | Where |
@@ -26,6 +31,11 @@ Updated: YYYY-MM-DD | Focus: <one line: what is active now>
 |---|---|---|---|
 | 2026-12-15 | Change 03 archived | Tree for every stack in place | [ledger](changes/archive/2026-12-15-03-add-tree/tasks.md) |
 
+## Closed changes
+| # | Change | Status | Goal | Next step | Updated |
+|---|---|---|---|---|---|
+| 03 | [add-tree](changes/archive/2026-12-15-03-add-tree/tasks.md) | done | Tree for every stack | none | 2026-12-15 |
+
 ## Learnings
 - <one line, a rule the next session must know> ([finding](notes/findings.md))
 
@@ -35,9 +45,15 @@ Updated: YYYY-MM-DD | Focus: <one line: what is active now>
 
 ## Rules
 
-- Keep the order of the sections. The SessionStart hook prints only the first 40 lines that start
-  with `|`, so the Changes table comes first.
-- **Changes**: one row per change, including `done` and `moved` rows, so the numbers stay visible.
+- Keep the order of the sections. The SessionStart hook prints the tables of In progress,
+  Backlog and Pending by topic, 50 lines at most.
+- **In progress, Backlog, Closed changes**: one row per change, in one of the three tables, so every
+  number stays visible. The status picks the table. Move the row when the status changes.
+  - In progress: `in-progress` and `blocked`.
+  - Backlog: `proposed` and `deferred`, the next one to start first. Work that will not start in the
+    next weeks goes here. A started change that is parked gets `deferred` and moves here.
+  - Closed changes: `done` and `moved`.
+  - Leave out a table that has no rows.
   - `Change` is the folder name without the number, linked to its `tasks.md`.
   - `Status` is one of `proposed`, `in-progress`, `blocked`, `deferred`, `done`, `moved`.
   - `Goal` is one line of 20 words or fewer. Write it when the change is created. Change it only
@@ -62,7 +78,7 @@ Updated: YYYY-MM-DD | Focus: <one line: what is active now>
   ledger, a note or an exploration.
 - A cell that needs more than its limit is a sign that the change is too big. Propose a split
   (see "Change size").
-- Planner key: each Changes row maps to the Planner task `[<project>] NN-<change-name>`. Each
+- Planner key: each change row maps to the Planner task `[<project>] NN-<change-name>`. Each
   Pending-by-topic row with no change maps to `[<project>] topic: <Topic>`. Keep these names stable.
   Existing milestone tasks can link to the same change; buckets and links: SKILL.md "Planner updates".
 
@@ -85,7 +101,7 @@ A change is a story, a roadmap topic is the epic, and a task is one work item.
 
 ## Moving an old roadmap to this format
 
-1. Copy each change row. Cut the Goal to its first sentence.
+1. Copy each change row into the table for its status. Cut the Goal to its first sentence.
 2. Move the status story from the Goal cell into a new ledger row of that change, dated today,
    with the action "roadmap cleanup: status text moved from roadmap".
 3. Fill `Next step` from the first unchecked task in `tasks.md`.
