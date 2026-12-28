@@ -120,16 +120,16 @@ Create each subfolder only when its first file needs it.
   notes/
 ```
 
-| Path | Holds | Write it when |
-|---|---|---|
-| `roadmap.md` | The human view of all work: Changes table (status, one-line goal, next step), Pending by topic, Recently done, Learnings. Format and cell limits: `~/.claude/skills/session-close/roadmap-format.md`. History stays in ledgers. | A change is created, changes status or is archived. An item opens or closes. A session ends. |
-| `explorations/` | Investigations, research, findings and verifications with sources. One file per topic: `YYYY-MM-DD-<topic>.md`. Tag each claim VERIFIED, PARTIAL or OPEN. | You investigate something that is not yet a change. |
-| `changes/NN-<change-name>/` | One story: an outcome with a Definition of Done, sized to finish in 2 weeks or less, with 8 open tasks or fewer. Bigger work becomes several changes under one roadmap topic. Size rules: `~/.claude/skills/session-close/roadmap-format.md` "Change size". `NN` is two digits, the next free number across `changes/` and `changes/archive/`, never reused. `<change-name>` is short kebab-case and starts with a verb. | Work is agreed and has more than one task. |
-| `changes/NN-<change-name>/specs/spec.md` | Technical spec: scope, design, constraints, sources, and requirements as `#### Scenario:` blocks (Given / When / Then). Optional. | The change needs a design that someone must review. |
-| `changes/NN-<change-name>/tasks.md` | Task checklist and the ledger for the change. | Always, for every change. |
-| `changes/archive/YYYY-MM-DD-NN-<change-name>/` | Finished changes, moved here whole. The date is the archive date. | All tasks are checked or explicitly dropped, and gate artifacts exist if the change was gated. |
-| `sessions/NN-<session-name>.md` | Resume index for one conversation. `NN` is two digits, the next free number in `sessions/`, never reused. `<session-name>` is short kebab-case that names the session goal. See "Session files" below. | Created at session start, completed at session end or before context is summarized. |
-| `notes/` | Decisions, adversarial verdicts, coverage, behavior-delta tables, verification notes, sources notes (`YYYY-MM-DD-<topic>-sources.md`) and cross-change findings (`notes/findings.md`). | The note does not belong to one change or one exploration. |
+| Path                                           | Holds                                                                                                                                                                                                                                                                                                                                                                                                                    | Write it when                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `roadmap.md`                                   | The human view of all work: Changes table (status, one-line goal, next step), Pending by topic, Recently done, Learnings. Format and cell limits: `~/.claude/skills/session-close/roadmap-format.md`. History stays in ledgers.                                                                                                                                                                                          | A change is created, changes status or is archived. An item opens or closes. A session ends.   |
+| `explorations/`                                | Investigations, research, findings and verifications with sources. One file per topic: `YYYY-MM-DD-<topic>.md`. Tag each claim VERIFIED, PARTIAL or OPEN.                                                                                                                                                                                                                                                                | You investigate something that is not yet a change.                                            |
+| `changes/NN-<change-name>/`                    | One story: an outcome with a Definition of Done, sized to finish in 2 weeks or less, with 8 open tasks or fewer. Bigger work becomes several changes under one roadmap topic. Size rules: `~/.claude/skills/session-close/roadmap-format.md` "Change size". `NN` is two digits, the next free number across `changes/` and `changes/archive/`, never reused. `<change-name>` is short kebab-case and starts with a verb. | Work is agreed and has more than one task.                                                     |
+| `changes/NN-<change-name>/specs/spec.md`       | Technical spec: scope, design, constraints, sources, and requirements as `#### Scenario:` blocks (Given / When / Then). Optional.                                                                                                                                                                                                                                                                                        | The change needs a design that someone must review.                                            |
+| `changes/NN-<change-name>/tasks.md`            | Task checklist and the ledger for the change.                                                                                                                                                                                                                                                                                                                                                                            | Always, for every change.                                                                      |
+| `changes/archive/YYYY-MM-DD-NN-<change-name>/` | Finished changes, moved here whole. The date is the archive date.                                                                                                                                                                                                                                                                                                                                                        | All tasks are checked or explicitly dropped, and gate artifacts exist if the change was gated. |
+| `sessions/NN-<session-name>.md`                | Resume index for one conversation. `NN` is two digits, the next free number in `sessions/`, never reused. `<session-name>` is short kebab-case that names the session goal. See "Session files" below.                                                                                                                                                                                                                   | Created at session start, completed at session end or before context is summarized.            |
+| `notes/`                                       | Decisions, adversarial verdicts, coverage, behavior-delta tables, verification notes, sources notes (`YYYY-MM-DD-<topic>-sources.md`) and cross-change findings (`notes/findings.md`).                                                                                                                                                                                                                                   | The note does not belong to one change or one exploration.                                     |
 
 `tasks.md` shape:
 
@@ -141,11 +141,13 @@ Spec: specs/spec.md (or n/a)
 DoD: <the state that makes this change done, one line>
 
 ## Tasks
+
 - [ ] 1.1 <task>
 
 ## Ledger
+
 | Date | Task | Action, finding or decision | Result | Evidence |
-|---|---|---|---|---|
+| ---- | ---- | --------------------------- | ------ | -------- |
 ```
 
 ### Session files
@@ -161,22 +163,28 @@ copy them. Test: if a line could live in a ledger, exploration or note, write it
 # NN-<session-name> (YYYY-MM-DD)
 
 ## Goal
+
 <what the user asked for in this conversation>
 
 ## Touched
+
 - changes/NN-<name>/tasks.md: tasks 1.2, 1.3 (ledger rows of YYYY-MM-DD)
 - explorations/YYYY-MM-DD-<topic>.md: created
 
 ## Instructions and approvals from chat
+
 - <preference, approval or direction given in chat, with a link to where it was recorded>
 
 ## Stopped at
+
 <the exact state when the conversation ended: last command, what was running, what failed>
 
 ## Next
+
 1. <first action for the next session>
 
 ## Open questions
+
 - <question for the user, or a blocker>
 ```
 
@@ -202,7 +210,7 @@ Never put evidence, command output, findings, raw transcripts, secrets, PII or c
   `notes/findings.md`. Research results stay in the exploration file.
 - When an exploration turns into work, create the change and link the exploration from `spec.md` or `tasks.md`.
 - Update `roadmap.md` in the same step as a change status update or archive move.
-- At session end, run `/session-close`: ledger pass, roadmap sync, pending list, handoff prompt, Planner updates.
+- At session end, run `/session-close`: ledger pass, task check, roadmap sync, pending list, handoff prompt. Add `planner update` for the Planner blocks.
 - Archive with `git mv`, then fix links in `roadmap.md` and in session files that point to the change.
 - Append to ledgers. Never rewrite earlier rows.
 - Gate artifacts (verdict line, `## Behavior delta`, `## Coverage`) go in the change's `tasks.md`,

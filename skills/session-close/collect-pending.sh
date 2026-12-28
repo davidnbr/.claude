@@ -29,9 +29,13 @@ for root in "$@"; do
       files+=("$change"*tasks.md)
     done
     [ ${#files[@]} -gt 0 ] || continue
-    awk -v today="$today" '
-      function flush(   days) {
+    awk -v today="$today" -v id_re='[A-Z]*[0-9]+[.-][0-9]+' '
+      function flush(   days, i, id) {
         if (f == "") return
+        for (i = 1; i <= n; i++) {
+          id = ids[i]
+          buf = buf open[i] (id in rows ? sprintf("  [ledger: %d rows, last %s]", rows[id], last[id]) : "") "\n"
+        }
         printf "### %s status=%s open=%d\n%s", f, (s == "" ? "unknown" : s), n, buf
         if (s !~ /^(proposed|in-progress|blocked|deferred|done|moved)$/) printf "BAD STATUS: %s (%s)\n", f, (s == "" ? "missing" : s)
         if (s !~ /^(done|moved)$/ && n > 8) printf "LARGE: %s (open=%d > 8)\n", f, n
@@ -40,10 +44,16 @@ for root in "$@"; do
           if (days > 30) printf "LONG: %s (%s, %d days > 30)\n", f, s, days
         }
       }
-      FNR == 1 { flush(); f = FILENAME; sub(/.*\/changes\//, "changes/", f); sub(/\/[^\/]*$/, "", f); s = ""; n = 0; buf = ""; first = "" }
+      FNR == 1 { flush(); f = FILENAME; sub(/.*\/changes\//, "changes/", f); sub(/\/[^\/]*$/, "", f); s = ""; n = 0; buf = ""; first = ""; delete rows; delete last }
       s == "" && /^Status:/ { s = $0; sub(/^Status:[ \t]*/, "", s) }
-      /^[ \t]*- \[ \]/ { n++; buf = buf substr($0, 1, 160) "\n" }
-      /^\| [0-9]{4}-[0-9]{2}-[0-9]{2} \|/ { d = substr($0, 3, 10); if (first == "" || d < first) first = d }
+      /^[ \t]*- \[ \]/ { open[++n] = substr($0, 1, 160); ids[n] = match($0, id_re) ? substr($0, RSTART, RLENGTH) : "" }
+      /^\| [0-9]{4}-[0-9]{2}-[0-9]{2} \|/ { d = substr($0, 3, 10); if (first == "" || d < first) first = d
+        split($0, col, "|"); cell = col[3]; delete seen
+        while (match(cell, id_re)) {
+          id = substr(cell, RSTART, RLENGTH); cell = substr(cell, RSTART + RLENGTH)
+          if (!(id in seen)) { seen[id]; rows[id]++; if (d > last[id]) last[id] = d }
+        }
+      }
       END { flush() }
     ' "${files[@]}"
   done
