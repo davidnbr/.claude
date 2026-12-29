@@ -1,0 +1,16 @@
+{
+  "model": "opus",
+  "permissions": {
+    "additionalDirectories": [
+      "~/<company>",
+      "~/OneDrive/Documents/Infrastructure"
+    ],
+    "allow": [
+      "Bash(claude --bg *)",
+      "Bash(claude agents --json *)",
+      "Bash(claude agents --json)",
+      "Bash(claude logs *)",
+      "Bash(jq *)"
+    ]
+  }
+}
