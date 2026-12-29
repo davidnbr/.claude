@@ -44,10 +44,11 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
    c. If respawn fails, or it is a terminal session I closed, give me the command: cd "<cwd>" && claude --resume <sessionId>, then /session-close. Meanwhile write a PARTIAL record from what you know.
 
 ## Check-ins
-- When this session starts, and on every scheduled fire, run the check-in in .claude/loop.md.
+- When this session starts, and on every scheduled fire, have the checkin subagent (.claude/agents/checkin.md, on Sonnet) run the check-in in .claude/loop.md. Don't run its steps yourself. Show me its report as it is.
+- If the subagent fails or stops at its turn limit, tell me in one line. Don't redo its scan yourself unless I ask.
 - On my word, create these recurring tasks with CronCreate:
-  - check-in: cron `7,37 8-18 * * 1-5`, prompt "Run the check-in in .claude/loop.md."
-  - morning brief: cron `3 8 * * 1-5`, prompt "Run the check-in in .claude/loop.md with the full scan, as a brief: all open work and the top 3 for today."
+  - check-in: cron `7,37 8-18 * * 1-5`, prompt "Use the checkin subagent to run the check-in in .claude/loop.md. Show me its report as is."
+  - morning brief: cron `3 8 * * 1-5`, prompt "Use the checkin subagent to run the check-in in .claude/loop.md with the full scan, as a brief: all open work and the top 3 for today. Show me its report as is."
 - Recurring tasks end 30 days after they are created. Record the creation date in roadmap.md and remind me 2 days before they end.
 - Reminders: suggest them, and create a one-time reminder only after my yes.
 

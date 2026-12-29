@@ -11,7 +11,10 @@
       "Bash(claude agents --json *)",
       "Bash(claude agents --json)",
       "Bash(claude logs *)",
-      "Bash(jq *)"
+      "Bash(jq *)",
+      "Edit(/.ai-work/**)",
+      "Write(/.ai-work/**)",
+      "Bash(touch .ai-work/notes/last-checkin)"
     ]
   }
 }
