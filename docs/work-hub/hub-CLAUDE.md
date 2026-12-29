@@ -48,7 +48,7 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 - Reminders: suggest them, and create a one-time reminder only after my yes.
 
 ## Handoffs
-- When a worker sends its handoff block, save it in this hub's .ai-work/notes/handoffs/<place>--<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. A newer close of the same place and session replaces the block; git history keeps the older ones.
+- When a worker sends its handoff block, save it in this hub's .ai-work/notes/handoffs/<place>--<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. Put the newest block first and keep older ones below it, each with its date.
 - A session I run myself can send its handoff too, when I tell it to message the hub.
 - To resume, start a worker in that place with the saved handoff as its brief.
 
