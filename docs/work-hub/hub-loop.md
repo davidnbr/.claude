@@ -12,11 +12,10 @@ It keeps two files: .ai-work/notes/ai-work-index.txt (one .ai-work path per line
    Then read every roadmap.md and the newest sessions/NN-*.md once. Tell me which .ai-work paths are new or gone.
 4. Handoffs: for each worker that finished since the last check-in, check that its handoff is saved (CLAUDE.md, Handoffs). If not, ask it with SendMessage.
 5. Update this hub's .ai-work/roadmap.md: one row per task with session, place, change, status and next step.
-6. Tell me only what changed or needs me, 8 lines at most:
+6. Tell me only what changed or needs me:
    - needs me: blocked workers and why, questions, approvals;
    - finished or failed since the last check-in;
-   - suggested next tasks: the top 3 from Next and Pending by topic, each with its place;
-   - suggested reminders: dates and follow-ups found in the records.
-   If nothing changed, write one line: "No change since <time>."
+   - suggestions, ranked by the rules in CLAUDE.md, Suggestions.
+   If nothing changed and nothing is worth suggesting, write one line: "No change since <time>."
 7. Last step: `touch .ai-work/notes/last-checkin`.
 8. A check-in starts, steers and stops no worker, creates no reminder and edits no file outside this hub's .ai-work/. It suggests; I decide.
