@@ -9,7 +9,7 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 
 ## Dispatch
 - One task = one background session. Run:
-  cd "<place>" && claude --bg --name <NN-goal> --model sonnet "<brief>"
+  cd "<place>" && PATH="/c/Users/<user>/AppData/Local/Programs/Git/cmd:$PATH" claude --bg --name <NN-goal> --model sonnet "<brief>"
 - Use --model opusplan for Terraform changes and for debugging.
 - Only one worker at a time in the Infrastructure folder.
 - A brief stands alone: goal, place, limits I gave, what to report back.
