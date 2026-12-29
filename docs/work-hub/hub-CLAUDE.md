@@ -43,7 +43,7 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 - When this session starts, and on every scheduled fire, run the check-in in .claude/loop.md.
 - On my word, create these recurring tasks with CronCreate:
   - check-in: cron `7,37 8-18 * * 1-5`, prompt "Run the check-in in .claude/loop.md."
-  - morning brief: cron `3 8 * * 1-5`, prompt "Run the check-in in .claude/loop.md as a full brief: all open work and the top 3 for today."
+  - morning brief: cron `3 8 * * 1-5`, prompt "Run the check-in in .claude/loop.md with the full scan, as a brief: all open work and the top 3 for today."
 - Recurring tasks end 30 days after they are created. Record the creation date in roadmap.md and remind me 2 days before they end.
 - Reminders: suggest them, and create a one-time reminder only after my yes.
 
