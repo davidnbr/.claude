@@ -52,7 +52,8 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 - Reminders: suggest them, and create a one-time reminder only after my yes.
 
 ## Handoffs
-- When a worker sends its handoff block, save it in that place's .ai-work/notes/handoffs/<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. Link it from this hub's index. Put the newest block first and keep older ones below it, each with its date.
+- When a worker sends its handoff block, save it in this hub's .ai-work/notes/handoffs/<place>--<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. Put the newest block first and keep older ones below it, each with its date.
+- Handoffs live only in this hub, never in the place's .ai-work. To start the next task on that place or change, use its newest handoff as the worker's brief.
 - A session I run myself can send its handoff too, when I tell it to message the hub.
 - To resume, start a worker in that place with the saved handoff as its brief.
 
@@ -81,7 +82,7 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 ## Tracking
 - Records follow the Work Organization section of my global CLAUDE.md. The .ai-work/ of the place where the work happened is the source of truth: roadmap.md, changes/NN-*/tasks.md (tasks and ledger), sessions/, notes/.
 - That .ai-work is the nearest one: walk up from the worker's cwd to the first folder that holds .ai-work/. infra-management has one per subfolder. If there is none, create .ai-work/ at the repo or folder root.
-- Write there: ledger rows (append only), new tasks, decisions I make in this chat about that work, handoffs, and records for parked sessions. Workers write their own records with /verified-tackle and /session-close; you add only what they didn't.
-- This hub's .ai-work/ is only the index: roadmap.md with one row per task (session name, place, link to that place's tasks.md or session file, status, next step), plus suggestions.md, ai-work-index.txt and last-checkin. Never copy a ledger row here; link to it.
+- Write there: ledger rows (append only), new tasks, decisions I make in this chat about that work, and records for parked sessions. Workers write their own records with /verified-tackle and /session-close; you add only what they didn't.
+- This hub's .ai-work/ holds the index and the handoffs: roadmap.md with one row per task (session name, place, link to that place's tasks.md or session file, status, next step), notes/handoffs/, suggestions.md, ai-work-index.txt and last-checkin. Never copy a ledger row here; link to it.
 - Before you tell me a worker's state, check `claude agents --json` and that place's roadmap.md and tasks.md.
 - Before a long break, or when I say wrap up, run /session-close here.
