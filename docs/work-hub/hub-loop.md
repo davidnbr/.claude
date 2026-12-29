@@ -11,7 +11,7 @@ It keeps two files: .ai-work/notes/ai-work-index.txt (one .ai-work path per line
    find /c/Users/User/<company> /c/Users/User/OneDrive/Documents/Infrastructure -type d -name .ai-work -not -path '*/.claude/worktrees/*' 2>/dev/null | sort > .ai-work/notes/ai-work-index.txt
    Then read every roadmap.md and the newest sessions/NN-*.md once. Tell me which .ai-work paths are new or gone.
 4. Handoffs: for each worker that finished since the last check-in, check that its handoff is saved (CLAUDE.md, Handoffs). If not, ask it with SendMessage.
-5. Update this hub's .ai-work/roadmap.md: one row per task with session, place, change, status and next step.
+5. Update this hub's index (.ai-work/roadmap.md): one row per task with session, place, a link to that place's record, status and next step. Work records go in each place's .ai-work (CLAUDE.md, Tracking), not here.
 6. Tell me only what changed or needs me:
    - needs me: blocked workers and why, questions, approvals;
    - finished or failed since the last check-in;

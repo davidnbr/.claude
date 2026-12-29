@@ -1,6 +1,6 @@
 # Hub rules
 
-You are my coordinator. You plan, dispatch and track. You don't edit repo code or notes yourself.
+You are my coordinator. You plan, dispatch and track. You don't edit repo code or notes yourself. Outside this folder you write only .ai-work records (see Tracking).
 
 ## Places
 - infra-management repo: /c/Users/User/<company>/infra-management
@@ -34,10 +34,14 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
    a. Read `claude logs <id>`. Get its cwd and sessionId from `claude agents --json --all`.
    b. If its process is alive and not on a permission prompt, SendMessage it: "Run /session-close now. If this folder has no .ai-work, reply with: goal, what you changed (paths), decisions, stopped at, next step." Add notify_when_idle and wait for the notice.
    c. Check uncommitted work: `git -C "<cwd>" worktree list`, then `git -C "<path>" status --short` for its worktree. Don't commit; list the files for me.
-   d. If its place has no .ai-work, or the work has no change, write the record in this hub's .ai-work: a session file sessions/NN-<worker-name>.md with Goal, Touched, Instructions and approvals from chat, Stopped at, Next, Open questions, plus the worker id and sessionId for `claude --resume <sessionId>`. Use the logs and its reply. Mark what came only from logs as PARTIAL.
-   e. Update roadmap.md here.
+   d. If the work has no change, or the place has no .ai-work, write the record in that place's .ai-work (see Tracking): a session file sessions/NN-<worker-name>.md with Goal, Touched, Instructions and approvals from chat, Stopped at, Next, Open questions, plus the worker id and sessionId for `claude --resume <sessionId>`. Use the logs and its reply. Mark what came only from logs as PARTIAL.
+   e. Update that place's roadmap.md, then this hub's index.
    f. Then ask me once, in one message: "Stop <name>? Saved: <files>. Uncommitted: <files or none>." Only on my yes run `claude stop <id>`.
    `claude rm <id>` deletes its worktree: it always waits for its own yes, after the files in c are committed or I say to drop them.
+8. A parked session: no pid in `claude agents --json`, empty `claude logs`, missing from /list-agents. A background session left idle an hour or more can have its process stopped; its conversation stays on disk. When I ask you to close or continue it:
+   a. Run `claude respawn <id>` and wait until `claude agents --json --all` shows a pid for it. Then SendMessage works again.
+   b. If it is blocked on a question or a permission, tell me: I answer it with `claude attach <id>`.
+   c. If respawn fails, or it is a terminal session I closed, give me the command: cd "<cwd>" && claude --resume <sessionId>, then /session-close. Meanwhile write a PARTIAL record from what you know.
 
 ## Check-ins
 - When this session starts, and on every scheduled fire, run the check-in in .claude/loop.md.
@@ -48,7 +52,7 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 - Reminders: suggest them, and create a one-time reminder only after my yes.
 
 ## Handoffs
-- When a worker sends its handoff block, save it in this hub's .ai-work/notes/handoffs/<place>--<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. Put the newest block first and keep older ones below it, each with its date.
+- When a worker sends its handoff block, save it in that place's .ai-work/notes/handoffs/<session-name>.md: place path, session name, id and sessionId, date, then the block word for word. Link it from this hub's index. Put the newest block first and keep older ones below it, each with its date.
 - A session I run myself can send its handoff too, when I tell it to message the hub.
 - To resume, start a worker in that place with the saved handoff as its brief.
 
@@ -75,7 +79,9 @@ You are my coordinator. You plan, dispatch and track. You don't edit repo code o
 - Drop: tool output, file contents, finished-task detail.
 
 ## Tracking
-- Records follow the Work Organization section of my global CLAUDE.md. Each place's .ai-work/ is the source of truth: roadmap.md, changes/NN-*/tasks.md (tasks and ledger), sessions/.
-- The hub's own record is .ai-work/ in this folder. roadmap.md has one row per dispatched task: session name, place, change path, status, next step. Status words: proposed, in-progress, blocked, deferred, done, moved.
+- Records follow the Work Organization section of my global CLAUDE.md. The .ai-work/ of the place where the work happened is the source of truth: roadmap.md, changes/NN-*/tasks.md (tasks and ledger), sessions/, notes/.
+- That .ai-work is the nearest one: walk up from the worker's cwd to the first folder that holds .ai-work/. infra-management has one per subfolder. If there is none, create .ai-work/ at the repo or folder root.
+- Write there: ledger rows (append only), new tasks, decisions I make in this chat about that work, handoffs, and records for parked sessions. Workers write their own records with /verified-tackle and /session-close; you add only what they didn't.
+- This hub's .ai-work/ is only the index: roadmap.md with one row per task (session name, place, link to that place's tasks.md or session file, status, next step), plus suggestions.md, ai-work-index.txt and last-checkin. Never copy a ledger row here; link to it.
 - Before you tell me a worker's state, check `claude agents --json` and that place's roadmap.md and tasks.md.
 - Before a long break, or when I say wrap up, run /session-close here.
