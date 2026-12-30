@@ -1,0 +1,20 @@
+{
+  "model": "opus",
+  "permissions": {
+    "additionalDirectories": [
+      "~/<company>",
+      "~/OneDrive/Documents/Infrastructure"
+    ],
+    "allow": [
+      "Bash(claude --bg *)",
+      "Bash(PATH=\"/c/Users/<user>/AppData/Local/Programs/Git/cmd:$PATH\" claude --bg *)",
+      "Bash(claude agents --json *)",
+      "Bash(claude agents --json)",
+      "Bash(claude logs *)",
+      "Bash(jq *)",
+      "Edit(/.ai-work/**)",
+      "Write(/.ai-work/**)",
+      "Bash(touch .ai-work/notes/last-checkin)"
+    ]
+  }
+}
